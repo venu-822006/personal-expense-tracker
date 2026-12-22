@@ -66,8 +66,7 @@ class Config:
 
     # Gemini AI Integration (Interactions API)
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip() or "gemini-4-hydrogen"
-    AI_REQUIRE_GEMINI = _parse_bool(os.getenv("AI_REQUIRE_GEMINI"), default=False)
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 
     SESSION_COOKIE_NAME = "ledgerflow_session"
     SESSION_COOKIE_HTTPONLY = True

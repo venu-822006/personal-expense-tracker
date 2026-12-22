@@ -803,18 +803,14 @@
       state.aiStatus = status;
       const textEl = $("ai-mode-text");
       const pill = $("ai-mode-pill");
-      if (status.active_mode === "gemini") {
-        textEl.innerHTML = `Connected to <strong>Google Gemini</strong> (<code>${escapeHtml(status.model)}</code>) with <code>store=False</code> privacy.`;
+      if (status.gemini_configured) {
+        textEl.innerHTML = `Connected to <strong>Google Gemini</strong> (<code>${escapeHtml(status.model)}</code>) &bull; Private mode (<code>store=False</code>)`;
         pill.className = "delta-pill is-good";
         pill.textContent = "Gemini Live";
-      } else if (status.active_mode === "unavailable") {
-        textEl.innerHTML = `AI is disabled until <code>GEMINI_API_KEY</code> is added to <code>.env</code>.`;
-        pill.className = "delta-pill is-bad";
-        pill.textContent = "Key Required";
       } else {
-        textEl.innerHTML = `Running <strong>Local Smart Mode</strong> (add <code>GEMINI_API_KEY</code> in <code>.env</code> to enable live Gemini <code>${escapeHtml(status.model)}</code>).`;
-        pill.className = "delta-pill";
-        pill.textContent = "Local Fallback";
+        textEl.innerHTML = `Set <code>GEMINI_API_KEY</code> in <code>.env</code> and restart to enable Gemini (<code>${escapeHtml(status.model)}</code>).`;
+        pill.className = "delta-pill is-bad";
+        pill.textContent = "Key Missing";
       }
     } catch (err) {
       toast(err.message, true);
@@ -825,7 +821,6 @@
     const ins = data.insights;
     const scoreClass =
       ins.health_score >= 75 ? "" : ins.health_score >= 50 ? "is-warning" : "is-bad";
-    const engineLabel = data.mode === "gemini" ? "Gemini AI" : "Local Analytics";
     const alertsHtml =
       ins.alerts && ins.alerts.length
         ? `<div class="ai-section-block">
@@ -840,7 +835,7 @@
         <div class="ai-score-circle ${scoreClass}">${ins.health_score}</div>
         <div>
           <div class="ai-headline">${escapeHtml(ins.headline)}</div>
-          <div class="kpi-muted" style="margin-top:4px">Engine: ${escapeHtml(engineLabel)} &bull; ${escapeHtml(formatMonthLabel(data.month))}</div>
+          <div class="kpi-muted" style="margin-top:4px">Powered by Gemini AI &bull; ${escapeHtml(formatMonthLabel(data.month))}</div>
         </div>
       </div>
       <div class="ai-section-block">
@@ -862,7 +857,12 @@
     const log = $("ai-chat-log");
     const div = document.createElement("div");
     div.className = `chat-msg chat-msg--${role === "user" ? "user" : "assistant"}`;
-    div.textContent = text;
+    if (role === "user") {
+      div.textContent = text;
+    } else {
+      // Escape HTML first, then render simple markdown **bold** safely
+      div.innerHTML = escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    }
     log.appendChild(div);
     log.scrollTop = log.scrollHeight;
   }
@@ -884,12 +884,10 @@
           history: state.chatHistory,
         },
       });
-      const tag = res.mode === "gemini" ? "" : "\n\n[Local analytics mode]";
-      appendChatBubble("assistant", res.reply + tag);
+      appendChatBubble("assistant", res.reply);
       state.chatHistory.push({ role: "user", content: trimmed });
       state.chatHistory.push({ role: "assistant", content: res.reply });
       if (state.chatHistory.length > 10) state.chatHistory = state.chatHistory.slice(-10);
-      if (res.warning) toast(res.warning, true);
     } catch (err) {
       appendChatBubble("assistant", `Error: ${err.message}`);
       toast(err.message, true);
@@ -1047,8 +1045,7 @@
         });
         input.value = "";
         openTxModal(res.transaction, true);
-        const label = res.mode === "gemini" ? "Parsed with Gemini AI" : "Parsed with local smart rules";
-        toast(res.warning ? `${label} (fallback)` : label);
+        toast("Parsed with Gemini AI");
       } catch (err) {
         toast(err.message, true);
       } finally {
@@ -1068,7 +1065,7 @@
           body: { month: state.month },
         });
         renderAiInsights(data);
-        toast(data.mode === "gemini" ? "Gemini insights ready" : "Local insights ready");
+        toast("Gemini insights ready");
       } catch (err) {
         toast(err.message, true);
       } finally {

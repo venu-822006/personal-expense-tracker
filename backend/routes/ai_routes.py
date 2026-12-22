@@ -1,4 +1,4 @@
-"""AI REST endpoints (Gemini Interactions API + transparent local fallback)."""
+"""AI REST endpoints powered by Google Gemini (Interactions API)."""
 
 from __future__ import annotations
 
@@ -130,13 +130,10 @@ def _build_anonymized_snapshot(db, user_id: int, currency: str, month_key: str) 
 @login_required
 def ai_status():
     configured = is_gemini_configured(current_app.config)
-    require_gemini = bool(current_app.config.get("AI_REQUIRE_GEMINI", False))
     return jsonify(
         {
             "gemini_configured": configured,
-            "model": current_app.config.get("GEMINI_MODEL", "gemini-4-hydrogen"),
-            "require_gemini": require_gemini,
-            "active_mode": "gemini" if configured else ("unavailable" if require_gemini else "local_fallback"),
+            "model": current_app.config.get("GEMINI_MODEL", "gemini-3.5-flash-lite"),
         }
     )
 
@@ -153,28 +150,22 @@ def parse_expense():
         return jsonify({"error": str(exc)}), 400
 
     db = get_session()
-    cats = (
-        db.execute(select(Category).where(Category.user_id == user.id))
-        .scalars()
-        .all()
-    )
+    cats = db.execute(select(Category).where(Category.user_id == user.id)).scalars().all()
     if not cats:
         return jsonify({"error": "Please create at least one category first."}), 400
 
     cat_dicts = [{"id": c.id, "name": c.name, "type": c.type} for c in cats]
     try:
-        parsed, mode, warning = parse_transaction_text(
+        parsed = parse_transaction_text(
             current_app.config,
             text=text,
             categories=cat_dicts,
             currency=user.currency,
         )
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 400
     except AiServiceError as exc:
         return jsonify({"error": str(exc)}), 503
 
-    return jsonify({"transaction": parsed, "mode": mode, "warning": warning})
+    return jsonify({"transaction": parsed})
 
 
 @ai_bp.post("/insights")
@@ -191,14 +182,11 @@ def spending_insights():
     db = get_session()
     snapshot = _build_anonymized_snapshot(db, user.id, user.currency, month_key)
     try:
-        insights, mode, warning = generate_spending_insights(
-            current_app.config,
-            snapshot=snapshot,
-        )
+        insights = generate_spending_insights(current_app.config, snapshot=snapshot)
     except AiServiceError as exc:
         return jsonify({"error": str(exc)}), 503
 
-    return jsonify({"month": month_key, "insights": insights, "mode": mode, "warning": warning})
+    return jsonify({"month": month_key, "insights": insights})
 
 
 @ai_bp.post("/chat")
@@ -225,7 +213,7 @@ def budget_chat():
     db = get_session()
     snapshot = _build_anonymized_snapshot(db, user.id, user.currency, month_key)
     try:
-        reply, mode, warning = answer_budget_question(
+        reply = answer_budget_question(
             current_app.config,
             question=question,
             history=history,
@@ -234,4 +222,4 @@ def budget_chat():
     except AiServiceError as exc:
         return jsonify({"error": str(exc)}), 503
 
-    return jsonify({"reply": reply, "month": month_key, "mode": mode, "warning": warning})
+    return jsonify({"reply": reply, "month": month_key})
