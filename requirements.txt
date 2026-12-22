@@ -1,0 +1,11 @@
+# Dependencies for Personal Expense Tracker (LedgerFlow)
+Flask==3.0.3
+Flask-Cors==4.0.1
+Werkzeug==3.0.3
+SQLAlchemy==2.0.52
+PyMySQL>=1.1.1
+cryptography>=42.0.0
+bcrypt>=4.1.2
+python-dotenv>=1.0.1
+gunicorn>=22.0.0
+pytest>=8.3.1

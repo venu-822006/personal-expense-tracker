@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>LedgerFlow — Personal Expense Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M9 22V10h3.2v9H23v3H9zm6-6V9h8v2.8h-4.8V16H15z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <!-- Initial Loading Overlay -->
+  <div id="boot-loader" class="boot-loader" aria-live="polite">
+    <div class="boot-spinner"></div>
+    <span>Loading LedgerFlow...</span>
+  </div>
+
+  <!-- ============================ AUTH VIEW ============================ -->
+  <div id="auth-view" class="auth-shell hidden">
+    <aside class="auth-brand-panel">
+      <div class="brand-lockup brand-lockup--light">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M17 7.5a3.5 3.5 0 0 0-3.5-3h-3a3.5 3.5 0 0 0 0 7h3a3.5 3.5 0 0 1 0 7h-3A3.5 3.5 0 0 1 7 15.5"/>
+          </svg>
+        </div>
+        <span class="brand-name">LedgerFlow</span>
+      </div>
+
+      <div class="auth-hero">
+        <h1>Clarity for every dollar you earn and spend.</h1>
+        <p class="auth-lead">
+          Track daily expenses, set monthly category budgets, and monitor cashflow trends in a fast, private workspace powered by Flask and MySQL.
+        </p>
+
+        <div class="preview-card" aria-hidden="true">
+          <div class="preview-card__top">
+            <span class="preview-label">Monthly Net Savings</span>
+            <span class="preview-pill">+14.2%</span>
+          </div>
+          <div class="preview-amount">$3,186.00</div>
+          <div class="preview-bars">
+            <div class="preview-bar"><span style="height: 62%"></span></div>
+            <div class="preview-bar"><span style="height: 78%"></span></div>
+            <div class="preview-bar"><span style="height: 55%"></span></div>
+            <div class="preview-bar"><span style="height: 88%"></span></div>
+            <div class="preview-bar"><span style="height: 72%"></span></div>
+            <div class="preview-bar is-active"><span style="height: 94%"></span></div>
+          </div>
+          <div class="preview-card__meta">
+            <span>Income <strong>$6,395</strong></span>
+            <span>Expenses <strong>$3,209</strong></span>
+          </div>
+        </div>
+
+        <ul class="auth-highlights">
+          <li>Multi-category budgets with early overspend alerts</li>
+          <li>6-month interactive cashflow &amp; category analytics</li>
+          <li>Filtered CSV exports with spreadsheet-safe formatting</li>
+        </ul>
+      </div>
+
+      <div class="auth-brand-footer">
+        <span>HTML &bull; CSS &bull; JS &bull; Flask &bull; MySQL</span>
+      </div>
+    </aside>
+
+    <main class="auth-form-panel">
+      <div class="auth-card">
+        <div class="auth-card__header">
+          <h2 id="auth-heading">Welcome back</h2>
+          <p id="auth-subheading">Sign in to manage your personal finances.</p>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="segmented__btn is-active" id="tab-login" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="segmented__btn" id="tab-register" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <div id="auth-error" class="alert alert--danger hidden" role="alert"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="form-stack" novalidate>
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          </div>
+          <button type="submit" class="btn btn--primary btn--block" id="login-submit">Sign In</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="form-stack hidden" novalidate>
+          <div class="field">
+            <label for="reg-name">Full name</label>
+            <input id="reg-name" type="text" autocomplete="name" placeholder="Jordan Lee" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="reg-password">Password</label>
+              <input id="reg-password" type="password" autocomplete="new-password" placeholder="Min. 8 characters" minlength="8" required>
+            </div>
+            <div class="field">
+              <label for="reg-currency">Currency</label>
+              <select id="reg-currency">
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (&euro;)</option>
+                <option value="GBP">GBP (&pound;)</option>
+                <option value="INR">INR (&#8377;)</option>
+                <option value="JPY">JPY (&yen;)</option>
+                <option value="CAD">CAD (CA$)</option>
+                <option value="AUD">AUD (A$)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn--primary btn--block" id="reg-submit">Create Free Account</button>
+        </form>
+
+        <div id="demo-divider" class="auth-divider"><span>or explore instantly</span></div>
+        <button type="button" id="demo-login-btn" class="btn btn--secondary btn--block">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Try Demo Account (6 months sample data)
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============================ APP SHELL ============================ -->
+  <div id="app-view" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar__header">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18M17 7.5a3.5 3.5 0 0 0-3.5-3h-3a3.5 3.5 0 0 0 0 7h3a3.5 3.5 0 0 1 0 7h-3A3.5 3.5 0 0 1 7 15.5"/>
+            </svg>
+          </div>
+          <span class="brand-name">LedgerFlow</span>
+        </div>
+        <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <button type="button" id="sidebar-add-btn" class="btn btn--primary btn--block sidebar__cta">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        Add Transaction
+      </button>
+
+      <nav class="nav-list">
+        <button type="button" class="nav-item is-active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="transactions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span>Transactions</span>
+        </button>
+        <button type="button" class="nav-item" data-view="budgets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 12 20 8"/></svg>
+          <span>Budgets</span>
+        </button>
+        <button type="button" class="nav-item" data-view="categories">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></svg>
+          <span>Categories</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__tools">
+          <button type="button" id="theme-toggle-btn" class="tool-btn" aria-label="Toggle dark mode">
+            <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            <span id="theme-label">Dark mode</span>
+          </button>
+          <span id="db-status-pill" class="db-pill" title="Database status">
+            <span class="db-dot"></span>
+            <span id="db-status-text">DB</span>
+          </span>
+        </div>
+
+        <button type="button" id="profile-btn" class="profile-card">
+          <div class="profile-avatar" id="user-avatar">U</div>
+          <div class="profile-meta">
+            <span class="profile-name" id="user-name">User</span>
+            <span class="profile-sub" id="user-sub">USD</span>
+          </div>
+          <svg class="profile-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <button type="button" id="logout-btn" class="tool-btn tool-btn--danger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar__left">
+          <button type="button" id="sidebar-open-btn" class="icon-btn mobile-only" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Overview</h1>
+            <p id="page-subtitle" class="page-subtitle">Monthly financial snapshot</p>
+          </div>
+        </div>
+
+        <div class="topbar__right">
+          <div id="month-switcher" class="month-switcher" aria-label="Select month">
+            <button type="button" id="month-prev-btn" class="icon-btn" aria-label="Previous month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <span id="month-label" class="month-label">Dec 2026</span>
+            <button type="button" id="month-next-btn" class="icon-btn" aria-label="Next month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <button type="button" id="topbar-export-btn" class="btn btn--ghost desktop-sm">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Export CSV
+          </button>
+
+          <button type="button" id="topbar-add-btn" class="btn btn--primary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="desktop-xs">Add</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- =================== VIEW: OVERVIEW =================== -->
+        <section id="view-overview" class="view-section">
+          <div id="demo-banner" class="info-banner hidden">
+            <span>You are exploring the <strong>Demo Account</strong> with 6 months of sample data. Changes are saved locally in this demo workspace.</span>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-card__top">
+                <span class="kpi-label">Total Balance</span>
+                <span class="kpi-icon kpi-icon--teal">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+                </span>
+              </div>
+              <div id="kpi-balance" class="kpi-value">$0.00</div>
+              <div class="kpi-foot"><span class="kpi-muted">All-time net position</span></div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-card__top">
+                <span class="kpi-label">Monthly Income</span>
+                <span class="kpi-icon kpi-icon--emerald">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                </span>
+              </div>
+              <div id="kpi-income" class="kpi-value">$0.00</div>
+              <div class="kpi-foot"><span id="kpi-income-delta" class="delta-pill">No prior data</span></div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-card__top">
+                <span class="kpi-label">Monthly Expenses</span>
+                <span class="kpi-icon kpi-icon--rose">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                </span>
+              </div>
+              <div id="kpi-expense" class="kpi-value">$0.00</div>
+              <div class="kpi-foot"><span id="kpi-expense-delta" class="delta-pill">No prior data</span></div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-card__top">
+                <span class="kpi-label">Savings Rate</span>
+                <span class="kpi-icon kpi-icon--indigo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </span>
+              </div>
+              <div id="kpi-savings-rate" class="kpi-value">0%</div>
+              <div class="kpi-foot"><span id="kpi-net-caption" class="kpi-muted">Net: $0.00</span></div>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="card chart-card">
+              <div class="card__header">
+                <div>
+                  <h2 class="card__title">Cashflow Trend</h2>
+                  <p class="card__sub">Income vs. expenses over the last 6 months</p>
+                </div>
+                <div class="legend-inline">
+                  <span><i class="legend-dot" style="background: var(--accent)"></i>Income</span>
+                  <span><i class="legend-dot" style="background: var(--danger)"></i>Expenses</span>
+                </div>
+              </div>
+              <div id="cashflow-chart" class="chart-stage"></div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card__header">
+                <div>
+                  <h2 class="card__title">Spending Breakdown</h2>
+                  <p class="card__sub">Expenses by category this month</p>
+                </div>
+              </div>
+              <div id="expense-donut" class="donut-layout"></div>
+            </article>
+          </div>
+
+          <div class="lower-grid">
+            <article class="card">
+              <div class="card__header">
+                <div>
+                  <h2 class="card__title">Budget Watch</h2>
+                  <p class="card__sub">Closest monthly category limits</p>
+                </div>
+                <button type="button" class="link-btn" data-goto="budgets">Manage &rarr;</button>
+              </div>
+              <div id="overview-budgets" class="budget-watch-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card__header">
+                <div>
+                  <h2 class="card__title">Recent Transactions</h2>
+                  <p class="card__sub">Latest entries for the selected month</p>
+                </div>
+                <button type="button" class="link-btn" data-goto="transactions">View all &rarr;</button>
+              </div>
+              <div id="overview-recent" class="recent-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================== VIEW: TRANSACTIONS =================== -->
+        <section id="view-transactions" class="view-section hidden">
+          <div class="card filter-card">
+            <div class="filter-grid">
+              <div class="field filter-search">
+                <label for="tx-search">Search</label>
+                <input id="tx-search" type="search" placeholder="Search title or notes...">
+              </div>
+              <div class="field">
+                <label for="tx-filter-type">Type</label>
+                <select id="tx-filter-type">
+                  <option value="all">All types</option>
+                  <option value="expense">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tx-filter-category">Category</label>
+                <select id="tx-filter-category">
+                  <option value="">All categories</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tx-filter-method">Payment</label>
+                <select id="tx-filter-method">
+                  <option value="all">All methods</option>
+                  <option value="card">Card</option>
+                  <option value="bank_transfer">Bank transfer</option>
+                  <option value="upi">UPI</option>
+                  <option value="cash">Cash</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="tx-filter-from">From</label>
+                <input id="tx-filter-from" type="date">
+              </div>
+              <div class="field">
+                <label for="tx-filter-to">To</label>
+                <input id="tx-filter-to" type="date">
+              </div>
+              <div class="field">
+                <label for="tx-sort">Sort</label>
+                <select id="tx-sort">
+                  <option value="date_desc">Newest first</option>
+                  <option value="date_asc">Oldest first</option>
+                  <option value="amount_desc">Highest amount</option>
+                  <option value="amount_asc">Lowest amount</option>
+                </select>
+              </div>
+              <div class="filter-actions">
+                <button type="button" id="tx-reset-filters" class="btn btn--ghost">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-strip">
+            <div class="summary-chip"><span>Matches</span><strong id="tx-sum-count">0</strong></div>
+            <div class="summary-chip summary-chip--income"><span>Income</span><strong id="tx-sum-income">$0.00</strong></div>
+            <div class="summary-chip summary-chip--expense"><span>Expenses</span><strong id="tx-sum-expense">$0.00</strong></div>
+            <div class="summary-chip"><span>Net</span><strong id="tx-sum-net">$0.00</strong></div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Entry</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Payment</th>
+                    <th class="num-col">Amount</th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tx-table-body"></tbody>
+              </table>
+            </div>
+            <div id="tx-empty-state" class="empty-state hidden"></div>
+            <div id="tx-pagination" class="pagination-bar"></div>
+          </div>
+        </section>
+
+        <!-- =================== VIEW: BUDGETS =================== -->
+        <section id="view-budgets" class="view-section hidden">
+          <div class="section-toolbar">
+            <div class="budget-summary-row">
+              <div class="mini-stat">
+                <span>Total Budgeted</span>
+                <strong id="budget-sum-limit">$0.00</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Spent</span>
+                <strong id="budget-sum-spent">$0.00</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Remaining</span>
+                <strong id="budget-sum-remaining">$0.00</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Used</span>
+                <strong id="budget-sum-pct">0%</strong>
+              </div>
+            </div>
+            <div class="toolbar-buttons">
+              <button type="button" id="budget-copy-btn" class="btn btn--ghost">Copy Last Month</button>
+              <button type="button" id="budget-add-btn" class="btn btn--primary">+ Set Budget</button>
+            </div>
+          </div>
+
+          <div id="budgets-grid" class="budgets-grid"></div>
+          <div id="budgets-empty" class="card empty-state hidden"></div>
+        </section>
+
+        <!-- =================== VIEW: CATEGORIES =================== -->
+        <section id="view-categories" class="view-section hidden">
+          <div class="section-toolbar">
+            <div class="segmented segmented--inline" role="tablist">
+              <button type="button" class="segmented__btn is-active" id="cat-tab-expense" role="tab">Expense Categories</button>
+              <button type="button" class="segmented__btn" id="cat-tab-income" role="tab">Income Categories</button>
+            </div>
+            <button type="button" id="cat-add-btn" class="btn btn--primary">+ New Category</button>
+          </div>
+
+          <div id="categories-grid" class="categories-grid"></div>
+          <div id="categories-empty" class="card empty-state hidden"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================ MODALS ============================ -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="presentation">
+    <!-- Transaction Modal -->
+    <div id="tx-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
+      <div class="modal__header">
+        <h2 id="tx-modal-title">Add Transaction</h2>
+        <button type="button" class="icon-btn modal-close" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="tx-form" class="form-stack" novalidate>
+        <div id="tx-form-error" class="alert alert--danger hidden" role="alert"></div>
+        <div class="segmented" role="group" aria-label="Transaction type">
+          <button type="button" class="segmented__btn is-active is-expense" id="tx-type-expense" data-tx-type="expense">Expense</button>
+          <button type="button" class="segmented__btn is-income" id="tx-type-income" data-tx-type="income">Income</button>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="tx-amount">Amount</label>
+            <input id="tx-amount" type="number" step="0.01" min="0.01" max="99999999.99" placeholder="0.00" required>
+          </div>
+          <div class="field">
+            <label for="tx-date">Date</label>
+            <input id="tx-date" type="date" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="tx-title">Title</label>
+          <input id="tx-title" type="text" maxlength="120" placeholder="e.g. Trader Joe's groceries" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="tx-category">Category</label>
+            <select id="tx-category" required></select>
+          </div>
+          <div class="field">
+            <label for="tx-method">Payment Method</label>
+            <select id="tx-method">
+              <option value="card">Card</option>
+              <option value="bank_transfer">Bank transfer</option>
+              <option value="upi">UPI</option>
+              <option value="cash">Cash</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="tx-notes">Notes (optional)</label>
+          <textarea id="tx-notes" rows="2" maxlength="1000" placeholder="Add receipt details, tags, or context..."></textarea>
+        </div>
+        <div class="modal__footer">
+          <button type="button" class="btn btn--ghost modal-close">Cancel</button>
+          <button type="submit" id="tx-save-btn" class="btn btn--primary">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Budget Modal -->
+    <div id="budget-modal" class="modal modal--sm hidden" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title">
+      <div class="modal__header">
+        <h2 id="budget-modal-title">Set Monthly Budget</h2>
+        <button type="button" class="icon-btn modal-close" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="budget-form" class="form-stack" novalidate>
+        <div id="budget-form-error" class="alert alert--danger hidden" role="alert"></div>
+        <div class="field">
+          <label for="budget-category">Expense Category</label>
+          <select id="budget-category" required></select>
+        </div>
+        <div class="field">
+          <label for="budget-limit">Monthly Limit</label>
+          <input id="budget-limit" type="number" step="0.01" min="0.01" max="99999999.99" placeholder="500.00" required>
+        </div>
+        <p class="form-hint">Applies to <strong id="budget-month-hint">current month</strong>.</p>
+        <div class="modal__footer">
+          <button type="button" class="btn btn--ghost modal-close">Cancel</button>
+          <button type="submit" id="budget-save-btn" class="btn btn--primary">Save Budget</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Category Modal -->
+    <div id="category-modal" class="modal modal--sm hidden" role="dialog" aria-modal="true" aria-labelledby="cat-modal-title">
+      <div class="modal__header">
+        <h2 id="cat-modal-title">New Category</h2>
+        <button type="button" class="icon-btn modal-close" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="category-form" class="form-stack" novalidate>
+        <div id="cat-form-error" class="alert alert--danger hidden" role="alert"></div>
+        <div class="field">
+          <label for="cat-name">Category Name</label>
+          <input id="cat-name" type="text" maxlength="50" placeholder="e.g. Subscriptions" required>
+        </div>
+        <div class="field" id="cat-type-field">
+          <label for="cat-type">Type</label>
+          <select id="cat-type">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Color</label>
+          <div id="cat-color-picker" class="swatch-grid"></div>
+        </div>
+        <div class="field">
+          <label>Icon</label>
+          <div id="cat-icon-picker" class="icon-picker-grid"></div>
+        </div>
+        <div class="modal__footer">
+          <button type="button" class="btn btn--ghost modal-close">Cancel</button>
+          <button type="submit" id="cat-save-btn" class="btn btn--primary">Save Category</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Profile / Settings Modal -->
+    <div id="settings-modal" class="modal modal--sm hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal__header">
+        <h2 id="settings-modal-title">Account Settings</h2>
+        <button type="button" class="icon-btn modal-close" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="settings-form" class="form-stack" novalidate>
+        <div id="settings-form-error" class="alert alert--danger hidden" role="alert"></div>
+        <div class="field">
+          <label for="settings-name">Display Name</label>
+          <input id="settings-name" type="text" maxlength="80" required>
+        </div>
+        <div class="field">
+          <label for="settings-email">Email</label>
+          <input id="settings-email" type="email" disabled>
+        </div>
+        <div class="field">
+          <label for="settings-currency">Display Currency</label>
+          <select id="settings-currency">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (&euro;)</option>
+            <option value="GBP">GBP (&pound;)</option>
+            <option value="INR">INR (&#8377;)</option>
+            <option value="JPY">JPY (&yen;)</option>
+            <option value="CAD">CAD (CA$)</option>
+            <option value="AUD">AUD (A$)</option>
+          </select>
+        </div>
+        <div class="modal__footer">
+          <button type="button" class="btn btn--ghost modal-close">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="confirm-modal" class="modal modal--xs hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal__header">
+        <h2 id="confirm-title">Confirm Delete</h2>
+        <button type="button" class="icon-btn modal-close" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="confirm-message" class="confirm-text">Are you sure you want to delete this item?</p>
+      <div class="modal__footer">
+        <button type="button" class="btn btn--ghost modal-close">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="btn btn--danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Chart Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip hidden" role="tooltip"></div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

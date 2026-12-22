@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-mysql:
+    name: Pytest with MySQL 8.0
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+          MYSQL_DATABASE: expense_tracker_test
+          MYSQL_USER: ci_user
+          MYSQL_PASSWORD: ci_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uci_user -pci_password --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate Python syntax
+        run: python -m compileall -q backend tests run.py
+
+      - name: Verify native MySQL schema DDL
+        run: |
+          python -c "
+          import pymysql
+          conn = pymysql.connect(host='127.0.0.1', port=3306, user='root', password='ci_root_password', autocommit=True)
+          cur = conn.cursor()
+          with open('database/schema.sql', encoding='utf-8') as f:
+              sql = f.read().replace('expense_tracker', 'expense_tracker_test')
+          for stmt in [s.strip() for s in sql.split(';') if s.strip()]:
+              cur.execute(stmt)
+          conn.close()
+          print('schema.sql applied cleanly')
+          "
+
+      - name: Run API test suite against MySQL 8.0
+        env:
+          TEST_DATABASE_URL: mysql+pymysql://ci_user:ci_password@127.0.0.1:3306/expense_tracker_test?charset=utf8mb4
+          SECRET_KEY: ci-test-secret-key
+        run: pytest -v
+
+  docker-build:
+    name: Verify Docker Image Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build production image
+        run: docker build -t ledgerflow-expense-tracker:ci .
