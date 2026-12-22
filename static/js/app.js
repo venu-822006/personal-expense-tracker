@@ -58,7 +58,7 @@
   const $ = (id) => document.getElementById(id);
 
   function currency() {
-    return (state.user && state.user.currency) || "USD";
+    return (state.user && state.user.currency) || "INR";
   }
 
   function toast(message, isError = false) {

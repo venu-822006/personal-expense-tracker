@@ -105,11 +105,12 @@
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   }
 
-  function formatMoney(amount, currency = "USD") {
+  function formatMoney(amount, currency = "INR") {
     const num = Number(amount || 0);
     const digits = currency === "JPY" ? 0 : 2;
+    const locale = currency === "INR" ? "en-IN" : undefined;
     try {
-      return new Intl.NumberFormat(undefined, {
+      return new Intl.NumberFormat(locale, {
         style: "currency",
         currency,
         minimumFractionDigits: digits,
@@ -120,10 +121,11 @@
     }
   }
 
-  function formatCompactMoney(amount, currency = "USD") {
+  function formatCompactMoney(amount, currency = "INR") {
     const num = Number(amount || 0);
+    const locale = currency === "INR" ? "en-IN" : undefined;
     try {
-      return new Intl.NumberFormat(undefined, {
+      return new Intl.NumberFormat(locale, {
         style: "currency",
         currency,
         notation: "compact",

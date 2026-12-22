@@ -7,11 +7,11 @@ import io
 from datetime import date
 
 
-def _register_user(api, name="Alice", email="alice@example.com", password="Password123!", currency="USD"):
-    res = api.post(
-        "/api/auth/register",
-        json={"name": name, "email": email, "password": password, "currency": currency},
-    )
+def _register_user(api, name="Alice", email="alice@example.com", password="Password123!", currency=None):
+    payload = {"name": name, "email": email, "password": password}
+    if currency is not None:
+        payload["currency"] = currency
+    res = api.post("/api/auth/register", json=payload)
     assert res.status_code == 201, res.get_json()
     return res.get_json()["user"]
 
@@ -41,8 +41,8 @@ def test_auth_lifecycle_and_profile_update(api):
     # Protected route requires login
     assert api.get("/api/transactions").status_code == 401
 
-    user = _register_user(api, currency="EUR")
-    assert user["currency"] == "EUR"
+    user = _register_user(api)
+    assert user["currency"] == "INR"
 
     # Duplicate email rejected
     dup = api.post(
@@ -52,10 +52,10 @@ def test_auth_lifecycle_and_profile_update(api):
     assert dup.status_code == 409
 
     # Profile update
-    upd = api.patch("/api/auth/profile", json={"name": "Alice Chen", "currency": "INR"})
+    upd = api.patch("/api/auth/profile", json={"name": "Alice Chen", "currency": "EUR"})
     assert upd.status_code == 200
     assert upd.get_json()["user"]["name"] == "Alice Chen"
-    assert upd.get_json()["user"]["currency"] == "INR"
+    assert upd.get_json()["user"]["currency"] == "EUR"
 
     # Logout & login
     assert api.post("/api/auth/logout").status_code == 200
@@ -284,6 +284,7 @@ def test_demo_account_and_overview_analytics(api):
     res = api.post("/api/auth/demo", json={})
     assert res.status_code == 200
     assert res.get_json()["user"]["is_demo"] is True
+    assert res.get_json()["user"]["currency"] == "INR"
 
     ov = api.get("/api/analytics/overview")
     assert ov.status_code == 200

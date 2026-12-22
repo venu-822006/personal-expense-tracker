@@ -28,7 +28,7 @@
       </div>
 
       <div class="auth-hero">
-        <h1>Clarity for every dollar you earn and spend.</h1>
+        <h1>Clarity for every rupee you earn and spend.</h1>
         <p class="auth-lead">
           Track daily expenses, set monthly category budgets, and monitor cashflow trends in a fast, private workspace powered by Flask and MySQL.
         </p>
@@ -38,7 +38,7 @@
             <span class="preview-label">Monthly Net Savings</span>
             <span class="preview-pill">+14.2%</span>
           </div>
-          <div class="preview-amount">$3,186.00</div>
+          <div class="preview-amount">&#8377;47,380.00</div>
           <div class="preview-bars">
             <div class="preview-bar"><span style="height: 62%"></span></div>
             <div class="preview-bar"><span style="height: 78%"></span></div>
@@ -48,8 +48,8 @@
             <div class="preview-bar is-active"><span style="height: 94%"></span></div>
           </div>
           <div class="preview-card__meta">
-            <span>Income <strong>$6,395</strong></span>
-            <span>Expenses <strong>$3,209</strong></span>
+            <span>Income <strong>&#8377;89,750</strong></span>
+            <span>Expenses <strong>&#8377;42,370</strong></span>
           </div>
         </div>
 
@@ -110,10 +110,10 @@
             <div class="field">
               <label for="reg-currency">Currency</label>
               <select id="reg-currency">
+                <option value="INR" selected>INR (&#8377;)</option>
                 <option value="USD">USD ($)</option>
                 <option value="EUR">EUR (&euro;)</option>
                 <option value="GBP">GBP (&pound;)</option>
-                <option value="INR">INR (&#8377;)</option>
                 <option value="JPY">JPY (&yen;)</option>
                 <option value="CAD">CAD (CA$)</option>
                 <option value="AUD">AUD (A$)</option>
@@ -192,7 +192,7 @@
           <div class="profile-avatar" id="user-avatar">U</div>
           <div class="profile-meta">
             <span class="profile-name" id="user-name">User</span>
-            <span class="profile-sub" id="user-sub">USD</span>
+            <span class="profile-sub" id="user-sub">INR</span>
           </div>
           <svg class="profile-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
@@ -254,7 +254,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
                 </span>
               </div>
-              <div id="kpi-balance" class="kpi-value">$0.00</div>
+              <div id="kpi-balance" class="kpi-value">&#8377;0.00</div>
               <div class="kpi-foot"><span class="kpi-muted">All-time net position</span></div>
             </article>
 
@@ -265,7 +265,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                 </span>
               </div>
-              <div id="kpi-income" class="kpi-value">$0.00</div>
+              <div id="kpi-income" class="kpi-value">&#8377;0.00</div>
               <div class="kpi-foot"><span id="kpi-income-delta" class="delta-pill">No prior data</span></div>
             </article>
 
@@ -276,7 +276,7 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
                 </span>
               </div>
-              <div id="kpi-expense" class="kpi-value">$0.00</div>
+              <div id="kpi-expense" class="kpi-value">&#8377;0.00</div>
               <div class="kpi-foot"><span id="kpi-expense-delta" class="delta-pill">No prior data</span></div>
             </article>
 
@@ -288,7 +288,7 @@
                 </span>
               </div>
               <div id="kpi-savings-rate" class="kpi-value">0%</div>
-              <div class="kpi-foot"><span id="kpi-net-caption" class="kpi-muted">Net: $0.00</span></div>
+              <div class="kpi-foot"><span id="kpi-net-caption" class="kpi-muted">Net: &#8377;0.00</span></div>
             </article>
           </div>
 
@@ -401,9 +401,9 @@
 
           <div class="summary-strip">
             <div class="summary-chip"><span>Matches</span><strong id="tx-sum-count">0</strong></div>
-            <div class="summary-chip summary-chip--income"><span>Income</span><strong id="tx-sum-income">$0.00</strong></div>
-            <div class="summary-chip summary-chip--expense"><span>Expenses</span><strong id="tx-sum-expense">$0.00</strong></div>
-            <div class="summary-chip"><span>Net</span><strong id="tx-sum-net">$0.00</strong></div>
+            <div class="summary-chip summary-chip--income"><span>Income</span><strong id="tx-sum-income">&#8377;0.00</strong></div>
+            <div class="summary-chip summary-chip--expense"><span>Expenses</span><strong id="tx-sum-expense">&#8377;0.00</strong></div>
+            <div class="summary-chip"><span>Net</span><strong id="tx-sum-net">&#8377;0.00</strong></div>
           </div>
 
           <div class="card table-card">
@@ -433,15 +433,15 @@
             <div class="budget-summary-row">
               <div class="mini-stat">
                 <span>Total Budgeted</span>
-                <strong id="budget-sum-limit">$0.00</strong>
+                <strong id="budget-sum-limit">&#8377;0.00</strong>
               </div>
               <div class="mini-stat">
                 <span>Spent</span>
-                <strong id="budget-sum-spent">$0.00</strong>
+                <strong id="budget-sum-spent">&#8377;0.00</strong>
               </div>
               <div class="mini-stat">
                 <span>Remaining</span>
-                <strong id="budget-sum-remaining">$0.00</strong>
+                <strong id="budget-sum-remaining">&#8377;0.00</strong>
               </div>
               <div class="mini-stat">
                 <span>Used</span>
@@ -503,7 +503,7 @@
         </div>
         <div class="field">
           <label for="tx-title">Title</label>
-          <input id="tx-title" type="text" maxlength="120" placeholder="e.g. Trader Joe's groceries" required>
+          <input id="tx-title" type="text" maxlength="120" placeholder="e.g. Monthly groceries" required>
         </div>
         <div class="field-row">
           <div class="field">
@@ -548,7 +548,7 @@
         </div>
         <div class="field">
           <label for="budget-limit">Monthly Limit</label>
-          <input id="budget-limit" type="number" step="0.01" min="0.01" max="99999999.99" placeholder="500.00" required>
+          <input id="budget-limit" type="number" step="0.01" min="0.01" max="99999999.99" placeholder="5000.00" required>
         </div>
         <p class="form-hint">Applies to <strong id="budget-month-hint">current month</strong>.</p>
         <div class="modal__footer">
@@ -615,10 +615,10 @@
         <div class="field">
           <label for="settings-currency">Display Currency</label>
           <select id="settings-currency">
+            <option value="INR">INR (&#8377;)</option>
             <option value="USD">USD ($)</option>
             <option value="EUR">EUR (&euro;)</option>
             <option value="GBP">GBP (&pound;)</option>
-            <option value="INR">INR (&#8377;)</option>
             <option value="JPY">JPY (&yen;)</option>
             <option value="CAD">CAD (CA$)</option>
             <option value="AUD">AUD (A$)</option>

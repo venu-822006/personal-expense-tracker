@@ -59,7 +59,7 @@ def register():
         name = require_str(data, "name", "Name", min_len=2, max_len=80)
         email = validate_email(require_str(data, "email", "Email", min_len=5, max_len=160))
         password = validate_password(data.get("password"))
-        currency = validate_currency(data.get("currency", "USD"))
+        currency = validate_currency(data.get("currency", "INR"))
     except ValidationError as exc:
         return jsonify({"error": str(exc)}), 400
 

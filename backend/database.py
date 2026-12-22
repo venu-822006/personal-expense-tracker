@@ -150,7 +150,7 @@ def ensure_demo_user_and_data(db: Session, bcrypt_rounds: int = 12) -> User:
         name="Alex Rivera",
         email=DEMO_EMAIL,
         password_hash=pw_hash,
-        currency="USD",
+        currency="INR",
         is_demo=True,
     )
     db.add(user)
@@ -162,15 +162,15 @@ def ensure_demo_user_and_data(db: Session, bcrypt_rounds: int = 12) -> User:
     today = date.today()
     current_month = today.strftime("%Y-%m")
 
-    # Deterministic 6-month history so charts always look rich and realistic
+    # Deterministic 6-month history in INR so charts always look rich and realistic
     monthly_templates = [
         # (offset_from_current, salary, freelance, inv, rent, groceries, dining, transport, utils, health, ent, shop)
-        (-5, 5200, 650, 120, 1650, 440, 260, 145, 138, 65, 95, 210),
-        (-4, 5200, 900, 145, 1650, 475, 310, 160, 144, 120, 115, 280),
-        (-3, 5200, 450, 130, 1650, 430, 240, 130, 152, 55, 85, 195),
-        (-2, 5400, 1100, 165, 1650, 510, 345, 175, 149, 80, 135, 360),
-        (-1, 5400, 750, 190, 1650, 490, 295, 155, 136, 95, 110, 245),
-        (0, 5400, 820, 175, 1650, 465, 325, 148, 141, 72, 168, 220),
+        (-5, 68000, 12000, 2200, 18500, 6200, 3400, 2400, 2450, 1200, 1450, 3200),
+        (-4, 68000, 15500, 2600, 18500, 6800, 4100, 2750, 2680, 2100, 1800, 4400),
+        (-3, 68000, 9500, 2400, 18500, 6050, 3150, 2150, 2820, 950, 1300, 2900),
+        (-2, 72000, 18000, 3100, 18500, 7400, 4800, 3050, 2640, 1450, 2100, 5600),
+        (-1, 72000, 13000, 3400, 18500, 7100, 4200, 2650, 2380, 1650, 1650, 3900),
+        (0, 72000, 14500, 3250, 18500, 6900, 4650, 2550, 2520, 1350, 2350, 3600),
     ]
 
     for row in monthly_templates:
@@ -224,12 +224,12 @@ def ensure_demo_user_and_data(db: Session, bcrypt_rounds: int = 12) -> User:
 
     # Seed budgets for current & previous month showcasing healthy, warning, and over-budget states
     budget_specs = [
-        ("Groceries", 550.00),       # ~85% (amber watch)
-        ("Food & Dining", 300.00),   # ~108% (crimson over)
-        ("Transport", 220.00),       # ~67% (teal healthy)
-        ("Entertainment", 150.00),   # ~112% (crimson over)
-        ("Shopping", 350.00),        # ~63% (teal healthy)
-        ("Utilities", 180.00),       # ~78% (teal healthy)
+        ("Groceries", 8000.00),       # ~86% (amber watch)
+        ("Food & Dining", 4200.00),   # ~111% (crimson over)
+        ("Transport", 3800.00),       # ~67% (teal healthy)
+        ("Entertainment", 2000.00),   # ~118% (crimson over)
+        ("Shopping", 5500.00),        # ~65% (teal healthy)
+        ("Utilities", 3200.00),       # ~79% (teal healthy)
     ]
     for mk in (shift_month_key(current_month, -1), current_month):
         for cat_name, limit_val in budget_specs:

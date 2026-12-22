@@ -20,7 +20,7 @@ VALUES (
   'Sample User',
   'sample@ledgerflow.app',
   '$2b$12$8uR3v2M5gW7h9x1K4m6pPe9zQ2wE4rT6yU8iO0aS2dF4gH6jK8lM0',
-  'USD',
+  'INR',
   1
 );
 
@@ -40,29 +40,29 @@ INSERT IGNORE INTO categories (user_id, name, type, color, icon) VALUES
   (@uid, 'Investments',   'income',  '#4F46E5', 'trending-up');
 
 INSERT INTO transactions (user_id, category_id, type, title, amount, transaction_date, payment_method, notes)
-SELECT @uid, c.id, 'income', 'Monthly Salary', 5400.00, DATE_SUB(CURDATE(), INTERVAL 12 DAY), 'bank_transfer', 'Primary paycheck'
+SELECT @uid, c.id, 'income', 'Monthly Salary', 72000.00, DATE_SUB(CURDATE(), INTERVAL 12 DAY), 'bank_transfer', 'Primary paycheck'
 FROM categories c WHERE c.user_id = @uid AND c.name = 'Salary' AND c.type = 'income'
   AND NOT EXISTS (SELECT 1 FROM transactions WHERE user_id = @uid AND title = 'Monthly Salary');
 
 INSERT INTO transactions (user_id, category_id, type, title, amount, transaction_date, payment_method, notes)
-SELECT @uid, c.id, 'expense', 'Apartment Rent', 1650.00, DATE_SUB(CURDATE(), INTERVAL 10 DAY), 'bank_transfer', 'Monthly lease payment'
+SELECT @uid, c.id, 'expense', 'Apartment Rent', 18500.00, DATE_SUB(CURDATE(), INTERVAL 10 DAY), 'bank_transfer', 'Monthly lease payment'
 FROM categories c WHERE c.user_id = @uid AND c.name = 'Housing' AND c.type = 'expense'
   AND NOT EXISTS (SELECT 1 FROM transactions WHERE user_id = @uid AND title = 'Apartment Rent');
 
 INSERT INTO transactions (user_id, category_id, type, title, amount, transaction_date, payment_method, notes)
-SELECT @uid, c.id, 'expense', 'Weekly Market Run', 142.35, DATE_SUB(CURDATE(), INTERVAL 4 DAY), 'card', 'Produce and pantry staples'
+SELECT @uid, c.id, 'expense', 'Weekly Market Run', 2450.00, DATE_SUB(CURDATE(), INTERVAL 4 DAY), 'upi', 'Produce and pantry staples'
 FROM categories c WHERE c.user_id = @uid AND c.name = 'Groceries' AND c.type = 'expense'
   AND NOT EXISTS (SELECT 1 FROM transactions WHERE user_id = @uid AND title = 'Weekly Market Run');
 
 INSERT INTO transactions (user_id, category_id, type, title, amount, transaction_date, payment_method, notes)
-SELECT @uid, c.id, 'expense', 'Electric & Internet', 118.40, DATE_SUB(CURDATE(), INTERVAL 2 DAY), 'bank_transfer', 'Monthly utilities'
+SELECT @uid, c.id, 'expense', 'Electric & Internet', 2520.00, DATE_SUB(CURDATE(), INTERVAL 2 DAY), 'upi', 'Monthly utilities'
 FROM categories c WHERE c.user_id = @uid AND c.name = 'Utilities' AND c.type = 'expense'
   AND NOT EXISTS (SELECT 1 FROM transactions WHERE user_id = @uid AND title = 'Electric & Internet');
 
 INSERT IGNORE INTO budgets (user_id, category_id, month_key, monthly_limit)
-SELECT @uid, c.id, DATE_FORMAT(CURDATE(), '%Y-%m'), 550.00
+SELECT @uid, c.id, DATE_FORMAT(CURDATE(), '%Y-%m'), 8000.00
 FROM categories c WHERE c.user_id = @uid AND c.name = 'Groceries' AND c.type = 'expense';
 
 INSERT IGNORE INTO budgets (user_id, category_id, month_key, monthly_limit)
-SELECT @uid, c.id, DATE_FORMAT(CURDATE(), '%Y-%m'), 350.00
+SELECT @uid, c.id, DATE_FORMAT(CURDATE(), '%Y-%m'), 4200.00
 FROM categories c WHERE c.user_id = @uid AND c.name = 'Food & Dining' AND c.type = 'expense';
