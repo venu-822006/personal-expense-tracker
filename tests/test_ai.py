@@ -37,6 +37,7 @@ def test_ai_status_and_local_parse(api):
     assert tx["category_name"] == "Mess & Canteen"
     assert tx["payment_method"] == "upi"
     assert tx["transaction_date"] == "2026-12-20"
+    assert tx["title"] == "College canteen"
 
 
 def test_ai_local_insights_and_chat(api):

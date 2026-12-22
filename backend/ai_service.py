@@ -224,8 +224,8 @@ def _local_parse_transaction(text: str, categories: list[dict[str, Any]]) -> dic
         payment_method = "upi" if tx_type == "expense" else "bank_transfer"
 
     # Build clean concise title
-    cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", "", raw)
-    cleaned = re.sub(r"(?:₹|rs\.?|inr|\$|€|£)?\s*\d[\d,]*(?:\.\d{1,2})?\s*k?\b", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b\d{4}-\d{2}-\d{2}\b", " ", raw)
+    cleaned = re.sub(r"(?:₹|rs\.?|inr|\$|€|£)?\s*\d[\d,]*(?:\.\d{1,2})?\s*k?\b", " ", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(
         r"\b(spent|paid|bought|got|received|earned|credited|yesterday|today|day before yesterday|via|using|through|with|by|on|at|for|in|from|upi|gpay|phonepe|paytm|cash|card|debit|credit|bank transfer|neft|imps|rs\.?|inr)\b",
         " ",
