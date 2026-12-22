@@ -24,17 +24,18 @@ _session_factory: scoped_session[Session] | None = None
 
 DEFAULT_CATEGORIES: list[tuple[str, str, str, str]] = [
     # (name, type, color, icon)
-    ("Food & Dining", "expense", "#E11D48", "utensils"),
-    ("Groceries", "expense", "#D97706", "shopping-cart"),
-    ("Housing", "expense", "#2563EB", "home"),
-    ("Transport", "expense", "#7C3AED", "car"),
-    ("Utilities", "expense", "#0891B2", "bolt"),
-    ("Health", "expense", "#059669", "heart"),
-    ("Entertainment", "expense", "#DB2777", "film"),
-    ("Shopping", "expense", "#EA580C", "bag"),
-    ("Salary", "income", "#0F766E", "briefcase"),
-    ("Freelance", "income", "#0284C7", "laptop"),
-    ("Investments", "income", "#4F46E5", "trending-up"),
+    ("Mess & Canteen", "expense", "#E11D48", "utensils"),
+    ("Hostel / PG", "expense", "#2563EB", "home"),
+    ("Books & Stationery", "expense", "#D97706", "book"),
+    ("Tuition & Fees", "expense", "#4F46E5", "briefcase"),
+    ("Transport / Metro", "expense", "#7C3AED", "car"),
+    ("Mobile & Wi-Fi", "expense", "#0891B2", "bolt"),
+    ("Outings & Fun", "expense", "#DB2777", "film"),
+    ("Health & Gym", "expense", "#059669", "heart"),
+    ("Pocket Money", "income", "#0F766E", "gift"),
+    ("Internship", "income", "#0284C7", "laptop"),
+    ("Scholarship", "income", "#4F46E5", "trending-up"),
+    ("Freelance", "income", "#EA580C", "tag"),
 ]
 
 DEMO_EMAIL = "demo@ledgerflow.app"
@@ -147,7 +148,7 @@ def ensure_demo_user_and_data(db: Session, bcrypt_rounds: int = 12) -> User:
     ).decode("utf-8")
 
     user = User(
-        name="Alex Rivera",
+        name="Rohan Verma",
         email=DEMO_EMAIL,
         password_hash=pw_hash,
         currency="INR",
@@ -162,48 +163,53 @@ def ensure_demo_user_and_data(db: Session, bcrypt_rounds: int = 12) -> User:
     today = date.today()
     current_month = today.strftime("%Y-%m")
 
-    # Deterministic 6-month history in INR so charts always look rich and realistic
+    # Deterministic 6-month college student history in INR
     monthly_templates = [
-        # (offset_from_current, salary, freelance, inv, rent, groceries, dining, transport, utils, health, ent, shop)
-        (-5, 68000, 12000, 2200, 18500, 6200, 3400, 2400, 2450, 1200, 1450, 3200),
-        (-4, 68000, 15500, 2600, 18500, 6800, 4100, 2750, 2680, 2100, 1800, 4400),
-        (-3, 68000, 9500, 2400, 18500, 6050, 3150, 2150, 2820, 950, 1300, 2900),
-        (-2, 72000, 18000, 3100, 18500, 7400, 4800, 3050, 2640, 1450, 2100, 5600),
-        (-1, 72000, 13000, 3400, 18500, 7100, 4200, 2650, 2380, 1650, 1650, 3900),
-        (0, 72000, 14500, 3250, 18500, 6900, 4650, 2550, 2520, 1350, 2350, 3600),
+        # (offset, pocket, intern, scholar, hostel, mess, books, fees, transport, wifi, outings, health)
+        (-5, 11000, 4000, 0, 4500, 2350, 620, 1200, 640, 499, 780, 350),
+        (-4, 11000, 4500, 2500, 4500, 2600, 880, 0, 720, 499, 960, 420),
+        (-3, 11000, 3500, 0, 4500, 2450, 540, 1500, 610, 549, 820, 300),
+        (-2, 12000, 6000, 0, 4500, 2850, 1150, 800, 840, 549, 1250, 500),
+        (-1, 12000, 5500, 0, 4500, 2700, 680, 0, 780, 549, 1080, 450),
+        (0, 12000, 5500, 2000, 4500, 2950, 840, 650, 710, 599, 1260, 400),
     ]
 
     for row in monthly_templates:
         (
             offset,
-            salary,
-            freelance,
-            invest,
-            rent,
-            groceries,
-            dining,
+            pocket,
+            intern,
+            scholar,
+            hostel,
+            mess,
+            books,
+            fees,
             transport,
-            utils,
+            wifi,
+            outings,
             health,
-            ent,
-            shop,
         ) = row
         mk = shift_month_key(current_month, offset)
         entries = [
-            ("income", "Salary", "Monthly Paycheck", salary, 1, "bank_transfer", "Primary salary deposit"),
-            ("income", "Freelance", "UI Consulting Retainer", freelance, 12, "bank_transfer", "Product design sprint"),
-            ("income", "Investments", "Dividend Payout", invest, 18, "bank_transfer", "Index fund quarterly/monthly yield"),
-            ("expense", "Housing", "Apartment Rent", rent, 2, "bank_transfer", "Monthly lease payment"),
-            ("expense", "Groceries", "Fresh Market Run", round(groceries * 0.55, 2), 6, "card", "Produce, dairy & staples"),
-            ("expense", "Groceries", "Supermarket Restock", round(groceries * 0.45, 2), 19, "card", "Household essentials"),
-            ("expense", "Food & Dining", "Bistro Dinner", round(dining * 0.52, 2), 8, "card", "Dinner with friends"),
-            ("expense", "Food & Dining", "Cafe & Lunch Spots", round(dining * 0.48, 2), 16, "upi", "Weekday coffee & lunches"),
-            ("expense", "Transport", "Metro Pass & Rideshare", transport, 10, "card", "Commute and transit pass"),
-            ("expense", "Utilities", "Electric & Fiber Internet", utils, 14, "bank_transfer", "Auto-pay utilities"),
-            ("expense", "Health", "Pharmacy & Fitness", health, 15, "card", "Gym membership & wellness"),
-            ("expense", "Entertainment", "Streaming & Cinema", ent, 21, "card", "Subscriptions and weekend movie"),
-            ("expense", "Shopping", "Workwear & Accessories", shop, 23, "card", "Seasonal order"),
+            ("income", "Pocket Money", "Monthly Family Allowance", pocket, 1, "upi", "Allowance from home"),
+            ("income", "Internship", "Lab / Campus Stipend", intern, 10, "bank_transfer", "Part-time project stipend"),
+            ("expense", "Hostel / PG", "PG Room Rent", hostel, 2, "upi", "Shared room monthly rent"),
+            ("expense", "Mess & Canteen", "Monthly Mess Bill", round(mess * 0.62, 2), 4, "upi", "Hostel mess pass"),
+            ("expense", "Mess & Canteen", "College Canteen & Chai", round(mess * 0.38, 2), 16, "upi", "Afternoon snacks & coffee"),
+            ("expense", "Books & Stationery", "Lab Manuals & Printouts", books, 8, "cash", "Xerox notes & notebooks"),
+            ("expense", "Transport / Metro", "Bus / Metro Pass", transport, 7, "upi", "Daily college commute"),
+            ("expense", "Mobile & Wi-Fi", "5G Recharge & Hostel Wi-Fi", wifi, 12, "upi", "Monthly data plan"),
+            ("expense", "Outings & Fun", "Movie & Friends Dinner", outings, 19, "upi", "Weekend hangout"),
+            ("expense", "Health & Gym", "Campus Gym & Pharmacy", health, 15, "card", "Fitness & medical"),
         ]
+        if scholar > 0:
+            entries.append(
+                ("income", "Scholarship", "Merit Scholarship Credit", scholar, 14, "bank_transfer", "Semester academic grant")
+            )
+        if fees > 0:
+            entries.append(
+                ("expense", "Tuition & Fees", "Exam / Workshop Fee", fees, 11, "bank_transfer", "Semester registration or seminar")
+            )
         for tx_type, cat_name, title, amt, day, method, notes in entries:
             tx_date = _safe_date(mk, day)
             # Clamp current-month entries so none appear in the future
@@ -224,12 +230,12 @@ def ensure_demo_user_and_data(db: Session, bcrypt_rounds: int = 12) -> User:
 
     # Seed budgets for current & previous month showcasing healthy, warning, and over-budget states
     budget_specs = [
-        ("Groceries", 8000.00),       # ~86% (amber watch)
-        ("Food & Dining", 4200.00),   # ~111% (crimson over)
-        ("Transport", 3800.00),       # ~67% (teal healthy)
-        ("Entertainment", 2000.00),   # ~118% (crimson over)
-        ("Shopping", 5500.00),        # ~65% (teal healthy)
-        ("Utilities", 3200.00),       # ~79% (teal healthy)
+        ("Mess & Canteen", 3200.00),      # ~92% (amber watch)
+        ("Outings & Fun", 1100.00),       # ~115% (crimson over)
+        ("Books & Stationery", 1000.00),  # ~84% (amber watch)
+        ("Transport / Metro", 1000.00),   # ~71% (teal healthy)
+        ("Mobile & Wi-Fi", 800.00),       # ~75% (teal healthy)
+        ("Health & Gym", 650.00),         # ~62% (teal healthy)
     ]
     for mk in (shift_month_key(current_month, -1), current_month):
         for cat_name, limit_val in budget_specs:

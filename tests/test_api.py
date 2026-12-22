@@ -212,7 +212,7 @@ def test_transactions_validation_filtering_and_csv_safety(api):
 def test_budgets_status_and_copy_previous(api):
     _register_user(api)
     cats = api.get("/api/categories").get_json()["categories"]
-    groceries = next(c for c in cats if c["name"] == "Groceries")
+    groceries = next(c for c in cats if c["name"] == "Mess & Canteen")
 
     # Seed budget for previous month
     res_prev = api.post(

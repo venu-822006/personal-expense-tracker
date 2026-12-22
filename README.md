@@ -1,16 +1,82 @@
-# LedgerFlow — Personal Expense Tracker
+# LedgerFlow — College Student Personal Expense Tracker
 
-A full-stack personal expense and budget tracker built with **HTML, CSS, Vanilla JavaScript, Python Flask, MySQL 8.0**, **Docker**, and **GitHub Actions CI**.
+A full-stack **personal expense & budget tracker** designed for **college students** managing pocket money, internship stipends, scholarships, hostel/PG rent, mess bills, books, and daily UPI expenses — built with **HTML, CSS, JavaScript, Python Flask, MySQL 8.0**, **Docker**, and **GitHub Actions**.
 
-## Features
+## Project Abstract
 
-- **Account Auth & Isolation** — Register, sign in, update profile/currency, and explore a one-click **Demo Account** seeded with 6 months of realistic records. Passwords are hashed with `bcrypt`, sessions use `HttpOnly` + `SameSite=Lax` cookies, and mutating API routes enforce session-bound CSRF tokens.
-- **Dashboard Analytics** — KPI cards (All-time Balance, Monthly Income, Monthly Expenses, Savings Rate with month-over-month deltas), interactive 6-month **Cashflow Trend** grouped bar chart, **Spending Breakdown** donut chart, Budget Watch bars, and Recent Transactions.
-- **Transactions Ledger** — Full create/edit/delete CRUD, debounced search, type/category/payment-method/date-range filters, sorting, pagination, filtered summary strip, and spreadsheet-safe **CSV Export**.
-- **Monthly Budgets** — Per-category spending limits with live status indicators (`On track`, `Watch >= 80%`, `Over budget > 100%`) and one-click **Copy Last Month**.
-- **Custom Categories** — Manage separate Expense and Income categories with curated color swatches, 16 crisp inline SVG icons, and safe delete guards when transactions exist.
-- **Responsive Light & Dark UI** — Zero external CDN dependencies (works offline), keyboard shortcuts (`N` to add transaction, `Esc` to close modals), tabular numerals, and mobile drawer navigation.
-- **DevOps Ready** — Production `Dockerfile`, `docker-compose.yml` (MySQL 8.0 with healthcheck + Flask/Gunicorn), pure MySQL DDL (`database/schema.sql`), and GitHub Actions CI testing against a live MySQL 8.0 service container.
+College students typically juggle small, frequent transactions across UPI, cash, and bank transfers while trying to stay within a fixed monthly allowance. **LedgerFlow** provides a simple, secure, and responsive web application to record daily income and expenses, organize spending into student-focused categories, set monthly category budgets with overspend warnings, visualize 6-month cashflow trends, and export reports as CSV.
+
+## Objectives
+
+- Replace manual notebooks/spreadsheets with a clean, database-backed web tracker.
+- Demonstrate end-to-end **full-stack + DevOps** skills: REST API design, relational schema modeling in MySQL 8.0, secure password hashing (`bcrypt`), session CSRF protection, automated testing (`pytest`), Docker Compose, and GitHub Actions CI.
+- Format all amounts natively in **Indian Rupees (`INR`, `₹`)** with `en-IN` lakh/thousand grouping (while allowing currency switching in Settings).
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    U[Browser Client<br/>HTML5 / CSS3 / JS + SVG Charts] -->|Fetch API + CSRF Token| F[Flask REST API<br/>Python 3.11 + SQLAlchemy 2.0]
+    F -->|Parameterized Queries| M[(MySQL 8.0<br/>InnoDB / utf8mb4)]
+    F -->|CSV Export| U
+    CI[GitHub Actions CI] -->|pytest + schema.sql check| M
+```
+
+## Database ER Diagram (`database/schema.sql`)
+
+```mermaid
+erDiagram
+    USERS ||--o{ CATEGORIES : owns
+    USERS ||--o{ TRANSACTIONS : records
+    USERS ||--o{ BUDGETS : sets
+    CATEGORIES ||--o{ TRANSACTIONS : classifies
+    CATEGORIES ||--o{ BUDGETS : tracks
+
+    USERS {
+        int id PK
+        varchar name
+        varchar email UK
+        varchar password_hash
+        char currency "default INR"
+        tinyint is_demo
+        datetime created_at
+    }
+    CATEGORIES {
+        int id PK
+        int user_id FK
+        varchar name
+        varchar type "expense | income"
+        char color
+        varchar icon
+    }
+    TRANSACTIONS {
+        int id PK
+        int user_id FK
+        int category_id FK
+        varchar type "expense | income"
+        varchar title
+        decimal amount
+        date transaction_date
+        varchar payment_method "upi | card | cash | bank_transfer | other"
+        text notes
+    }
+    BUDGETS {
+        int id PK
+        int user_id FK
+        int category_id FK
+        char month_key "YYYY-MM"
+        decimal monthly_limit
+    }
+```
+
+## Core Modules & Features
+
+1. **Authentication & Profile** — Sign up, sign in, logout, update display name & currency (`INR` default), and try a one-click **Demo Account** (*Rohan Verma*) pre-loaded with 6 months of realistic Indian college student data.
+2. **Overview Dashboard** — KPI cards (Total Balance, Monthly Income, Monthly Expenses, Savings Rate with month-over-month deltas), 6-month **Cashflow Trend** bar chart, **Spending Breakdown** donut chart, **Budget Watch** bars, and Recent Transactions.
+3. **Transactions Ledger** — Add/Edit/Delete entries, debounced search, filter by type/category/payment method (`UPI`, `Cash`, `Card`, `Bank transfer`), date range filter, sorting, pagination, summary totals strip, and safe **CSV Export**.
+4. **Monthly Budgets** — Per-category spending limits with status tags (`On track`, `Watch >= 80%`, `Over budget > 100%`) and one-click **Copy Last Month**.
+5. **Student Categories** — Default categories ready on signup (`Mess & Canteen`, `Hostel / PG`, `Books & Stationery`, `Tuition & Fees`, `Transport / Metro`, `Mobile & Wi-Fi`, `Outings & Fun`, `Health & Gym`, `Pocket Money`, `Internship`, `Scholarship`, `Freelance`) with custom colors, 16 inline SVG icons, and safe delete protection.
+6. **Responsive UI** — Clean Light & Dark mode, keyboard shortcuts (`N` to add, `Esc` to close modal), tabular numerals, zero external CDN dependencies.
 
 ## Tech Stack
 
@@ -29,21 +95,21 @@ A full-stack personal expense and budget tracker built with **HTML, CSS, Vanilla
 │   ├── workflows/ci.yml        # Runs pytest against MySQL 8.0 + Docker build check
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── backend/
-│   ├── app.py                  # Flask factory, CSRF guard, security headers, health endpoint
+│   ├── app.py                  # Flask app factory, CSRF guard, security headers, health API
 │   ├── auth.py                 # bcrypt hashing, session CSRF & @login_required
 │   ├── config.py               # Environment config (MySQL default)
-│   ├── database.py             # SQLAlchemy engine, scoped session, demo seeding
+│   ├── database.py             # SQLAlchemy engine, scoped session, student demo seeding
 │   ├── models.py               # User, Category, Transaction, Budget models
 │   ├── validators.py           # Strict Decimal/date/hex/CSV validation helpers
 │   └── routes/                 # auth, transactions, categories, budgets, analytics blueprints
 ├── database/
 │   ├── schema.sql              # Native MySQL 8.0 DDL (InnoDB, utf8mb4, FKs, CHECKs)
-│   └── seed.sql                # Optional SQL sample dataset
+│   └── seed.sql                # Optional SQL student sample dataset
 ├── static/
-│   ├── css/styles.css          # Responsive light/dark fintech design system
+│   ├── css/styles.css          # Responsive light/dark UI stylesheet
 │   └── js/                     # api.js, charts.js, app.js
 ├── templates/index.html        # SPA shell served by Flask
-├── tests/                      # pytest suite (runs on MySQL CI or SQLite locally)
+├── tests/                      # pytest suite (MySQL in CI, SQLite locally)
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
@@ -51,22 +117,23 @@ A full-stack personal expense and budget tracker built with **HTML, CSS, Vanilla
 └── .env.example
 ```
 
-## Quick Start Option 1: Docker Compose (Recommended)
+## How to Run
 
-Starts both **MySQL 8.0** (auto-loading `database/schema.sql`) and the **Flask** web server:
+### Option 1: Docker Compose (Recommended)
+
+Starts both **MySQL 8.0** (auto-running `database/schema.sql`) and the **Flask** web server:
 
 ```bash
 cp .env.example .env
-# Edit .env with strong DB_PASSWORD, MYSQL_ROOT_PASSWORD, and SECRET_KEY values
-
+# Update DB_PASSWORD, MYSQL_ROOT_PASSWORD, and SECRET_KEY in .env
 docker compose up --build
 ```
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and click **Try Demo Account** or **Create Account**.
 
-## Quick Start Option 2: Local Python + MySQL
+### Option 2: Local Python + MySQL
 
-1. **Create the MySQL schema and user:**
+1. Create a MySQL user and import the schema:
 
    ```sql
    CREATE USER 'expense_user'@'localhost' IDENTIFIED BY 'change_me_strong_password';
@@ -74,13 +141,11 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and click **Try Demo Account
    FLUSH PRIVILEGES;
    ```
 
-   Then import the schema:
-
    ```bash
    mysql -u root -p < database/schema.sql
    ```
 
-2. **Install Python dependencies and configure `.env`:**
+2. Install dependencies and configure `.env`:
 
    ```bash
    python -m venv .venv
@@ -93,66 +158,51 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and click **Try Demo Account
    cp .env.example .env
    ```
 
-   Fill in `SECRET_KEY`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in `.env`.
-
-3. **Run the server:**
+3. Start the Flask server:
 
    ```bash
    python run.py
    ```
 
-   Visit [http://127.0.0.1:5000](http://127.0.0.1:5000).
+> **Quick offline evaluation without MySQL:** Set `DATABASE_URL=sqlite:///instance/expense_tracker.db` explicitly in `.env`. Production and Docker Compose always default to MySQL 8.0, and `/api/health` shows the active database dialect.
 
-> **Note for quick local evaluation without MySQL:** You can explicitly override the database URL in `.env` with `DATABASE_URL=sqlite:///instance/expense_tracker.db`. Production and Docker Compose always default to MySQL 8.0, and `/api/health` reports the active database dialect.
+## REST API Summary
 
-## REST API Overview
-
-| Method | Endpoint | Description |
+| Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/health` | Database connectivity & active dialect check |
-| `GET` | `/api/auth/csrf` | Retrieve session CSRF token |
-| `GET` | `/api/auth/me` | Current user & demo flag |
-| `POST` | `/api/auth/register` | Create account + seed default categories |
-| `POST` | `/api/auth/login` | Sign in with email/password |
-| `POST` | `/api/auth/demo` | Sign into seeded 6-month demo account |
+| `GET` | `/api/health` | Check DB connection & active dialect |
+| `GET` | `/api/auth/csrf` | Get session CSRF token |
+| `GET` | `/api/auth/me` | Current user session & demo flag |
+| `POST` | `/api/auth/register` | Register account & seed student categories |
+| `POST` | `/api/auth/login` | Sign in with email & password |
+| `POST` | `/api/auth/demo` | Sign into seeded INR student demo account |
 | `POST` | `/api/auth/logout` | Clear session |
 | `PATCH` | `/api/auth/profile` | Update name & display currency |
 | `GET/POST` | `/api/categories` | List or create user categories |
 | `PUT/DELETE` | `/api/categories/<id>` | Update or safely delete category |
-| `GET/POST` | `/api/transactions` | Filtered/paginated list + summary, or create |
+| `GET/POST` | `/api/transactions` | Filtered/paginated ledger + summary, or create |
 | `GET/PUT/DELETE` | `/api/transactions/<id>` | Read, update, or delete transaction |
-| `GET` | `/api/transactions/export` | Download filtered transactions as safe CSV |
-| `GET/POST` | `/api/budgets` | List monthly budgets w/ spend vs limit, or upsert |
-| `PUT/DELETE` | `/api/budgets/<id>` | Update or remove monthly budget |
-| `POST` | `/api/budgets/copy-previous` | Copy previous month's budgets forward |
+| `GET` | `/api/transactions/export` | Export filtered entries as safe CSV |
+| `GET/POST` | `/api/budgets` | Monthly budgets w/ spent vs limit, or upsert |
+| `PUT/DELETE` | `/api/budgets/<id>` | Update or delete budget |
+| `POST` | `/api/budgets/copy-previous` | Copy last month's budgets forward |
 | `GET` | `/api/analytics/overview` | KPIs, deltas, 6-month trend, donut & watch list |
 
-## Running Tests
+## Testing
 
 ```bash
-# Local in-memory test run (SQLite):
+# Run locally (in-memory SQLite):
 pytest -v
 
-# Test against a live MySQL 8.0 database:
+# Run against a live MySQL 8.0 database:
 TEST_DATABASE_URL="mysql+pymysql://ci_user:ci_password@127.0.0.1:3306/expense_tracker_test?charset=utf8mb4" pytest -v
 ```
 
-## Pushing to GitHub
+## Future Enhancements
 
-This repository is pre-configured with `.gitignore`, `LICENSE`, `.github/PULL_REQUEST_TEMPLATE.md`, and `.github/workflows/ci.yml`. To publish:
-
-```bash
-# 1. Create an empty repository on GitHub (e.g., personal-expense-tracker)
-# 2. Set your real git email if not already set:
-git config user.email "you@your-domain.com"
-
-# 3. Connect remote and push:
-git remote add origin https://github.com/<your-username>/personal-expense-tracker.git
-git branch -M main
-git push -u origin main
-```
-
-Once pushed, GitHub Actions automatically runs the full API test suite against MySQL 8.0 and verifies the production Docker image build.
+- Split bills with hostel/PG roommates and track IOUs
+- Recurring reminders for monthly mess/PG rent & exam fee deadlines
+- PDF semester spending report export
 
 ## License
 
