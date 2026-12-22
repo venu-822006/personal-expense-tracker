@@ -76,7 +76,12 @@ erDiagram
 3. **Transactions Ledger** — Add/Edit/Delete entries, debounced search, filter by type/category/payment method (`UPI`, `Cash`, `Card`, `Bank transfer`), date range filter, sorting, pagination, summary totals strip, and safe **CSV Export**.
 4. **Monthly Budgets** — Per-category spending limits with status tags (`On track`, `Watch >= 80%`, `Over budget > 100%`) and one-click **Copy Last Month**.
 5. **Student Categories** — Default categories ready on signup (`Mess & Canteen`, `Hostel / PG`, `Books & Stationery`, `Tuition & Fees`, `Transport / Metro`, `Mobile & Wi-Fi`, `Outings & Fun`, `Health & Gym`, `Pocket Money`, `Internship`, `Scholarship`, `Freelance`) with custom colors, 16 inline SVG icons, and safe delete protection.
-6. **Responsive UI** — Clean Light & Dark mode, keyboard shortcuts (`N` to add, `Esc` to close modal), tabular numerals, zero external CDN dependencies.
+6. **AI Integration (Google Gemini)** — Powered by **`gemini-4-hydrogen`** via the official `google-genai` **Interactions API** (`store=False` for privacy so financial prompts are not retained):
+   - **AI Quick-Add Bar** — Type natural language like `"Spent 120 at canteen on UPI"` or `"Got 5000 internship stipend"` to extract structured transaction JSON and pre-fill the Add Transaction modal.
+   - **Monthly Spending Coach** — Generates a `0–100` health score, observations, budget alerts, and 3 student-focused saving tips from your anonymized monthly snapshot.
+   - **Ask LedgerFlow AI** — Context-aware budget chat answering questions over your real ledger totals (no email/password sent).
+   - *Offline / Viva-safe fallback*: When `GEMINI_API_KEY` is not set in `.env` (and `AI_REQUIRE_GEMINI=false`), the endpoints run an explicitly labeled **Local Smart Mode** so you can still demo every flow safely. Adding `GEMINI_API_KEY` switches automatically to live Gemini.
+7. **Responsive UI** — Clean Light & Dark mode, keyboard shortcuts (`N` to add, `Esc` to close modal), tabular numerals, zero external CDN dependencies.
 
 ## Tech Stack
 
@@ -86,6 +91,7 @@ erDiagram
 | Backend | Python 3.11, Flask 3.0, SQLAlchemy 2.0, bcrypt, Gunicorn |
 | Database | MySQL 8.0 (`PyMySQL` + `cryptography`), pure DDL in `database/schema.sql` |
 | DevOps & CI | Docker, Docker Compose, GitHub Actions (`ci.yml`), pytest |
+| AI | Google Gemini (`gemini-4-hydrogen`, `google-genai` Interactions API) + Pydantic structured output |
 
 ## Project Structure
 
@@ -158,7 +164,16 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and click **Try Demo Account
    cp .env.example .env
    ```
 
-3. Start the Flask server:
+3. **(Optional) Enable live Gemini AI:**
+
+   Add a free API key from [Google AI Studio](https://aistudio.google.com/apikey) to `.env`:
+
+   ```env
+   GEMINI_API_KEY=your_api_key_here
+   GEMINI_MODEL=gemini-4-hydrogen
+   ```
+
+4. Start the Flask server:
 
    ```bash
    python run.py
@@ -187,6 +202,10 @@ Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and click **Try Demo Account
 | `PUT/DELETE` | `/api/budgets/<id>` | Update or delete budget |
 | `POST` | `/api/budgets/copy-previous` | Copy last month's budgets forward |
 | `GET` | `/api/analytics/overview` | KPIs, deltas, 6-month trend, donut & watch list |
+| `GET` | `/api/ai/status` | Active AI mode (`gemini` vs `local_fallback`) & model |
+| `POST` | `/api/ai/parse-expense` | Parse natural-language entry into structured transaction JSON |
+| `POST` | `/api/ai/insights` | Generate monthly health score, alerts & saving tips |
+| `POST` | `/api/ai/chat` | Ask questions against your anonymized monthly ledger snapshot |
 
 ## Testing
 

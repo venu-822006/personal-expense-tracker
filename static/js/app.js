@@ -46,6 +46,8 @@
     },
     confirmCallback: null,
     lastOverview: null,
+    aiStatus: null,
+    chatHistory: [],
   };
 
   const VIEW_META = {
@@ -53,6 +55,7 @@
     transactions: ["Transactions", "Search, filter, edit, and export entries"],
     budgets: ["Budgets", "Track monthly spending limits by category"],
     categories: ["Categories", "Organize income and expense buckets"],
+    ai: ["AI Assistant", "Smart insights, quick-add parsing & budget Q&A"],
   };
 
   const $ = (id) => document.getElementById(id);
@@ -226,6 +229,7 @@
     if (state.view === "transactions") return loadTransactions();
     if (state.view === "budgets") return loadBudgets();
     if (state.view === "categories") return renderCategories();
+    if (state.view === "ai") return loadAiStatus();
   }
 
   /* ============================ CATEGORIES DATA ============================ */
@@ -530,11 +534,16 @@
     }
   }
 
-  function openTxModal(tx = null) {
-    state.editingTxId = tx ? tx.id : null;
+  function openTxModal(tx = null, isPrefill = false) {
+    state.editingTxId = tx && !isPrefill ? tx.id : null;
     showFormError("tx-form-error", "");
-    $("tx-modal-title").textContent = tx ? "Edit Transaction" : "Add Transaction";
-    $("tx-save-btn").textContent = tx ? "Save Changes" : "Save Transaction";
+    $("tx-modal-title").textContent =
+      tx && !isPrefill
+        ? "Edit Transaction"
+        : isPrefill
+        ? "Review AI-Parsed Entry"
+        : "Add Transaction";
+    $("tx-save-btn").textContent = tx && !isPrefill ? "Save Changes" : "Save Transaction";
 
     if (tx) {
       $("tx-amount").value = Number(tx.amount).toFixed(2);
@@ -787,6 +796,108 @@
     openModal("category-modal");
   }
 
+  /* ============================ AI ASSISTANT ============================ */
+  async function loadAiStatus() {
+    try {
+      const status = await apiRequest("/api/ai/status");
+      state.aiStatus = status;
+      const textEl = $("ai-mode-text");
+      const pill = $("ai-mode-pill");
+      if (status.active_mode === "gemini") {
+        textEl.innerHTML = `Connected to <strong>Google Gemini</strong> (<code>${escapeHtml(status.model)}</code>) with <code>store=False</code> privacy.`;
+        pill.className = "delta-pill is-good";
+        pill.textContent = "Gemini Live";
+      } else if (status.active_mode === "unavailable") {
+        textEl.innerHTML = `AI is disabled until <code>GEMINI_API_KEY</code> is added to <code>.env</code>.`;
+        pill.className = "delta-pill is-bad";
+        pill.textContent = "Key Required";
+      } else {
+        textEl.innerHTML = `Running <strong>Local Smart Mode</strong> (add <code>GEMINI_API_KEY</code> in <code>.env</code> to enable live Gemini <code>${escapeHtml(status.model)}</code>).`;
+        pill.className = "delta-pill";
+        pill.textContent = "Local Fallback";
+      }
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  function renderAiInsights(data) {
+    const ins = data.insights;
+    const scoreClass =
+      ins.health_score >= 75 ? "" : ins.health_score >= 50 ? "is-warning" : "is-bad";
+    const engineLabel = data.mode === "gemini" ? "Gemini AI" : "Local Analytics";
+    const alertsHtml =
+      ins.alerts && ins.alerts.length
+        ? `<div class="ai-section-block">
+             <h3>Budget Alerts</h3>
+             <ul class="ai-bullet-list ai-bullet-list--alert">
+               ${ins.alerts.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}
+             </ul>
+           </div>`
+        : "";
+    $("ai-insights-body").innerHTML = `
+      <div class="ai-score-card">
+        <div class="ai-score-circle ${scoreClass}">${ins.health_score}</div>
+        <div>
+          <div class="ai-headline">${escapeHtml(ins.headline)}</div>
+          <div class="kpi-muted" style="margin-top:4px">Engine: ${escapeHtml(engineLabel)} &bull; ${escapeHtml(formatMonthLabel(data.month))}</div>
+        </div>
+      </div>
+      <div class="ai-section-block">
+        <h3>Key Observations</h3>
+        <ul class="ai-bullet-list">
+          ${(ins.highlights || []).map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+        </ul>
+      </div>
+      ${alertsHtml}
+      <div class="ai-section-block">
+        <h3>Saving Tips</h3>
+        <ul class="ai-bullet-list ai-bullet-list--tip">
+          ${(ins.tips || []).map((t) => `<li>${escapeHtml(t)}</li>`).join("")}
+        </ul>
+      </div>`;
+  }
+
+  function appendChatBubble(role, text) {
+    const log = $("ai-chat-log");
+    const div = document.createElement("div");
+    div.className = `chat-msg chat-msg--${role === "user" ? "user" : "assistant"}`;
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  async function sendAiChat(message) {
+    const trimmed = message.trim();
+    if (!trimmed) return;
+    appendChatBubble("user", trimmed);
+    $("ai-chat-input").value = "";
+    const sendBtn = $("ai-chat-send");
+    sendBtn.disabled = true;
+
+    try {
+      const res = await apiRequest("/api/ai/chat", {
+        method: "POST",
+        body: {
+          message: trimmed,
+          month: state.month,
+          history: state.chatHistory,
+        },
+      });
+      const tag = res.mode === "gemini" ? "" : "\n\n[Local analytics mode]";
+      appendChatBubble("assistant", res.reply + tag);
+      state.chatHistory.push({ role: "user", content: trimmed });
+      state.chatHistory.push({ role: "assistant", content: res.reply });
+      if (state.chatHistory.length > 10) state.chatHistory = state.chatHistory.slice(-10);
+      if (res.warning) toast(res.warning, true);
+    } catch (err) {
+      appendChatBubble("assistant", `Error: ${err.message}`);
+      toast(err.message, true);
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+
   /* ============================ SETTINGS MODAL ============================ */
   function openSettingsModal() {
     if (!state.user) return;
@@ -882,6 +993,11 @@
         // Proceed cleanly to sign-in screen
       }
       state.view = "overview";
+      state.chatHistory = [];
+      $("ai-chat-log").innerHTML =
+        '<div class="chat-msg chat-msg--assistant">Hi! Ask me anything about your selected month\'s income, categories, or budgets.</div>';
+      $("ai-insights-body").innerHTML =
+        '<div class="empty-state" style="padding:26px 12px;"><h3>Ready to review this month</h3><p>Click <strong>Generate Insights</strong> for a health score, budget alerts, and student-friendly saving tips.</p></div>';
       showAuthScreen();
       toast("Signed out");
     });
@@ -911,6 +1027,64 @@
     $("topbar-add-btn").addEventListener("click", () => openTxModal(null));
     $("topbar-export-btn").addEventListener("click", exportCsv);
     $("profile-btn").addEventListener("click", openSettingsModal);
+
+    // AI Quick-Add bar on Overview
+    $("ai-quickadd-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = $("ai-quickadd-input");
+      const text = input.value.trim();
+      if (text.length < 3) {
+        toast("Describe an expense or income first (e.g. 'Spent 120 on canteen UPI')", true);
+        return;
+      }
+      const btn = $("ai-quickadd-btn");
+      btn.disabled = true;
+      btn.textContent = "Parsing...";
+      try {
+        const res = await apiRequest("/api/ai/parse-expense", {
+          method: "POST",
+          body: { text },
+        });
+        input.value = "";
+        openTxModal(res.transaction, true);
+        const label = res.mode === "gemini" ? "Parsed with Gemini AI" : "Parsed with local smart rules";
+        toast(res.warning ? `${label} (fallback)` : label);
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Parse & Add";
+      }
+    });
+
+    // AI Assistant view actions
+    $("ai-insights-btn").addEventListener("click", async () => {
+      const btn = $("ai-insights-btn");
+      btn.disabled = true;
+      btn.textContent = "Analyzing...";
+      try {
+        const data = await apiRequest("/api/ai/insights", {
+          method: "POST",
+          body: { month: state.month },
+        });
+        renderAiInsights(data);
+        toast(data.mode === "gemini" ? "Gemini insights ready" : "Local insights ready");
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Insights";
+      }
+    });
+
+    $("ai-chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendAiChat($("ai-chat-input").value);
+    });
+
+    document.querySelectorAll(".ai-chip").forEach((chip) => {
+      chip.addEventListener("click", () => sendAiChat(chip.getAttribute("data-prompt") || ""));
+    });
 
     // Transaction type toggle in modal
     $("tx-type-expense").addEventListener("click", () => setTxModalType("expense"));

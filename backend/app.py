@@ -12,6 +12,7 @@ from werkzeug.exceptions import HTTPException
 from backend.auth import get_or_create_csrf_token, verify_csrf_token
 from backend.config import Config
 from backend.database import check_database_health, init_engine
+from backend.routes.ai_routes import ai_bp
 from backend.routes.analytics_routes import analytics_bp
 from backend.routes.auth_routes import auth_bp
 from backend.routes.budget_routes import budgets_bp
@@ -40,6 +41,7 @@ def create_app(config_overrides: dict[str, Any] | None = None) -> Flask:
 
     # Register blueprints
     app.register_blueprint(auth_bp)
+    app.register_blueprint(ai_bp)
     app.register_blueprint(categories_bp)
     app.register_blueprint(transactions_bp)
     app.register_blueprint(budgets_bp)

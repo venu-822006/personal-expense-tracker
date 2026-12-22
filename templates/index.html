@@ -173,6 +173,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.2"/></svg>
           <span>Categories</span>
         </button>
+        <button type="button" class="nav-item" data-view="ai">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/><path d="M19 3v4M21 5h-4"/></svg>
+          <span>AI Assistant</span>
+        </button>
       </nav>
 
       <div class="sidebar__footer">
@@ -245,6 +249,15 @@
           <div id="demo-banner" class="info-banner hidden">
             <span>You are exploring the <strong>Demo Account</strong> with 6 months of sample data. Changes are saved locally in this demo workspace.</span>
           </div>
+
+          <form id="ai-quickadd-form" class="ai-quickbar" novalidate>
+            <span class="ai-spark-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+              AI
+            </span>
+            <input id="ai-quickadd-input" type="text" maxlength="300" placeholder='Quick add: "Spent 120 at canteen on UPI" or "Got 5000 stipend"' autocomplete="off">
+            <button type="submit" id="ai-quickadd-btn" class="btn btn--primary btn--sm">Parse &amp; Add</button>
+          </form>
 
           <div class="kpi-grid">
             <article class="kpi-card">
@@ -470,6 +483,65 @@
 
           <div id="categories-grid" class="categories-grid"></div>
           <div id="categories-empty" class="card empty-state hidden"></div>
+        </section>
+
+        <!-- =================== VIEW: AI ASSISTANT =================== -->
+        <section id="view-ai" class="view-section hidden">
+          <div id="ai-mode-banner" class="ai-mode-banner">
+            <div class="ai-mode-banner__left">
+              <span class="ai-spark-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+                AI
+              </span>
+              <span id="ai-mode-text">Checking AI engine status...</span>
+            </div>
+            <span id="ai-mode-pill" class="delta-pill">Loading</span>
+          </div>
+
+          <div class="ai-grid">
+            <article class="card ai-coach-card">
+              <div class="card__header">
+                <div>
+                  <h2 class="card__title">Monthly Spending Coach</h2>
+                  <p class="card__sub">Analyzes your income, categories, and budgets</p>
+                </div>
+                <button type="button" id="ai-insights-btn" class="btn btn--primary btn--sm">Generate Insights</button>
+              </div>
+              <div id="ai-insights-body" class="ai-insights-body">
+                <div class="empty-state" style="padding:26px 12px;">
+                  <h3>Ready to review this month</h3>
+                  <p>Click <strong>Generate Insights</strong> for a health score, budget alerts, and student-friendly saving tips.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="card ai-chat-card">
+              <div class="card__header">
+                <div>
+                  <h2 class="card__title">Ask LedgerFlow AI</h2>
+                  <p class="card__sub">Answers using your real ledger totals (no PII sent)</p>
+                </div>
+              </div>
+
+              <div class="ai-chips">
+                <button type="button" class="ai-chip" data-prompt="Where did I spend the most?">Top spending</button>
+                <button type="button" class="ai-chip" data-prompt="Am I over budget anywhere?">Budget alerts</button>
+                <button type="button" class="ai-chip" data-prompt="How can I save money this month?">Saving tips</button>
+                <button type="button" class="ai-chip" data-prompt="What is my hostel and mess total?">Hostel + mess total</button>
+              </div>
+
+              <div id="ai-chat-log" class="ai-chat-log" aria-live="polite">
+                <div class="chat-msg chat-msg--assistant">
+                  Hi! Ask me anything about your selected month's income, categories, or budgets.
+                </div>
+              </div>
+
+              <form id="ai-chat-form" class="ai-chat-form" novalidate>
+                <input id="ai-chat-input" type="text" maxlength="500" placeholder="Ask about your spending or budgets..." autocomplete="off" required>
+                <button type="submit" id="ai-chat-send" class="btn btn--primary">Send</button>
+              </form>
+            </article>
+          </div>
         </section>
       </main>
     </div>
